@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Feedback</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f6f8fc 0%, #e9eef5 100%);
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #fff7ed;
+      color: #c2410c;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 6px 0 8px; font-size: 22px; color: #111827; }
+    p.sub { margin: 0 0 22px; font-size: 14px; color: #4b5563; line-height: 1.5; }
+    .stars { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .star {
+      font-size: 42px;
+      cursor: pointer;
+      color: #d1d5db;
+      transition: transform 0.15s ease, color 0.15s ease;
+      user-select: none;
+    }
+    .star.active, .star:hover { color: #f59e0b; transform: scale(1.12); }
+    .hint { font-size: 13px; color: #6b7280; min-height: 20px; margin-bottom: 10px; }
+    #feedbackBox, #adminPanel { display: none; margin-top: 16px; text-align: left; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    button.btn {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn-blue { background: #2563eb; }
+    .result-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      word-break: break-all;
+      font-size: 12px;
+      display: none;
+    }
+    .footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .footer strong { color: #4b5563; }
+  </style>
+</head>
+<body>
+
+  <!-- CUSTOMER REVIEW VIEW -->
+  <div class="card" id="customerView">
+    <div class="badge">Customer Experience</div>
+    <h1 id="shopTitle">Our Store</h1>
+    <p class="sub">हमें अपनी सर्विस के बारे में बताएं। आपका अनुभव हमारे लिए बहुत मायने रखता है!</p>
+
+    <div class="stars">
+      <span class="star" data-val="1">★</span>
+      <span class="star" data-val="2">★</span>
+      <span class="star" data-val="3">★</span>
+      <span class="star" data-val="4">★</span>
+      <span class="star" data-val="5">★</span>
+    </div>
+
+    <div class="hint" id="ratingHint">रेटिंग देने के लिए स्टार चुनें</div>
+
+    <div id="feedbackBox">
+      <label>आपका नाम (Optional)</label>
+      <input type="text" id="custName" placeholder="अपना नाम लिखें..." />
+      <label>हमें क्या सुधार करना चाहिए?</label>
+      <textarea id="custMsg" rows="3" placeholder="अपनी समस्या या सुझाव यहाँ लिखें..."></textarea>
+      <button class="btn" onclick="sendToWhatsApp()">फीडबैक भेजें (Send Feedback)</button>
+    </div>
+
+    <div class="footer">
+      Powered by <strong>Digital Vishal</strong>
+    </div>
+  </div>
+
+  <!-- ADMIN LINK GENERATOR VIEW (Open with ?admin=1) -->
+  <div class="card" id="adminPanel">
+    <div class="badge">Digital Vishal - Client Setup</div>
+    <h1>नया क्लाइंट लिंक बनाएं</h1>
+    <p class="sub">डिटेल्स डालें और तुरंत क्लाइंट का पर्सनल लिंक व QR बनाएं</p>
+
+    <label>दुकान का नाम (Shop Name)</label>
+    <input type="text" id="inShop" placeholder="उदा. Meera Jewellers" />
+
+    <label>Google Review लिंक</label>
+    <input type="url" id="inGoogle" placeholder="https://g.page..." />
+
+    <label>मालिक का WhatsApp नंबर (91 के साथ)</label>
+    <input type="tel" id="inWa" placeholder="919876543210" />
+
+    <button class="btn btn-blue" onclick="generateClientLink()">लिंक और QR जनरेट करें</button>
+
+    <div class="result-box" id="outputArea">
+      <strong>Client Link:</strong>
+      <p id="generatedUrl" style="color:#2563eb; margin:6px 0;"></p>
+      <button class="btn" style="padding:8px; font-size:13px; margin-bottom:10px;" onclick="copyLink()">लिंक कॉपी करें</button>
+      <div style="text-align:center;">
+        <img id="qrImage" src="" alt="QR Code" style="width:180px; height:180px; border:1px solid #e2e8f0; border-radius:8px; padding:6px; background:#fff;" />
+      </div>
+    </div>
+
+    <div class="footer">
+      Master Tool by <strong>Digital Vishal</strong>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const isAdmin = params.get("admin") === "1";
+
+    const shopName = params.get("shop") || "Our Valued Business";
+    const googleLink = params.get("g") || "https://google.com";
+    const ownerWa = params.get("wa") || "";
+
+    if (isAdmin) {
+      document.getElementById("customerView").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+    } else {
+      document.getElementById("shopTitle").innerText = shopName;
+      document.title = shopName + " - Feedback";
+    }
+
+    // Star Rating Logic
+    const stars = document.querySelectorAll(".star");
+    const hint = document.getElementById("ratingHint");
+    const feedbackBox = document.getElementById("feedbackBox");
+    let selectedRating = 0;
+
+    const labels = {
+      1: "बहुत खराब (1/5)",
+      2: "खराब (2/5)",
+      3: "ठीक-ठाक (3/5)",
+      4: "अच्छा! Google पर ले जा रहे हैं...",
+      5: "बहुत बढ़िया! Google पर ले जा रहे हैं..."
+    };
+
+    stars.forEach(star => {
+      star.addEventListener("click", () => {
+        selectedRating = parseInt(star.getAttribute("data-val"));
+        stars.forEach(s => s.classList.toggle("active", parseInt(s.getAttribute("data-val")) <= selectedRating));
+        hint.innerText = labels[selectedRating];
+
+        if (selectedRating >= 4) {
+          feedbackBox.style.display = "none";
+          setTimeout(() => { window.location.href = googleLink; }, 700);
+        } else {
+          feedbackBox.style.display = "block";
+        }
+      });
+    });
+
+    function sendToWhatsApp() {
+      const name = document.getElementById("custName").value.trim() || "Customer";
+      const msg = document.getElementById("custMsg").value.trim();
+      if (!msg) { alert("कृपया अपना फीडबैक लिखें।"); return; }
+      const text = `*New Private Feedback - ${shopName}*%0A` +
+                   `Rating: ${selectedRating} Star%0A` +
+                   `Name: ${name}%0A` +
+                   `Message: ${msg}`;
+      window.open(`https://wa.me{ownerWa}?text=${text}`, "_blank");
+    }
+
+    // Admin Generator Logic
+    function generateClientLink() {
+      const s = document.getElementById("inShop").value.trim();
+      const g = document.getElementById("inGoogle").value.trim();
+      const w = document.getElementById("inWa").value.trim();
+
+      if (!s || !g || !w) {
+        alert("कृपया तीनों जानकारी भरें!");
+        return;
+      }
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const finalUrl = `${baseUrl}?shop=${encodeURIComponent(s)}&g=${encodeURIComponent(g)}&wa=${encodeURIComponent(w)}`;
+
+      document.getElementById("generatedUrl").innerText = finalUrl;
+      document.getElementById("qrImage").src = `https://qrserver.com{encodeURIComponent(finalUrl)}`;
+      document.getElementById("outputArea").style.display = "block";
+    }
+
+    function copyLink() {
+      const urlText = document.getElementById("generatedUrl").innerText;
+      navigator.clipboard.writeText(urlText);
+      alert("लिंक कॉपी हो गया है!");
+    }
+  </script>
+
+</body>
+</html>
