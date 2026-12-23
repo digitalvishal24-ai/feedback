@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Feedback</title>
-<script src="https://cloudflare.com"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eef2f6;padding:16px}
@@ -22,7 +21,7 @@ input,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:9p
 .btn{width:100%;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
 .blue{background:#2563eb}.dark{background:#111827;margin-top:8px}
 .res{margin-top:14px;padding:12px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;word-break:break-all;font-size:12px;display:none}
-canvas{border:2px solid #e2e8f0;border-radius:10px;padding:6px;background:#fff;max-width:210px}
+img#qrImg{border:2px solid #e2e8f0;border-radius:10px;padding:8px;background:#fff;width:210px;height:210px}
 .ft{margin-top:20px;padding-top:12px;border-top:1px solid #f3f4f6;font-size:12px;color:#9ca3af}
 </style>
 </head>
@@ -62,7 +61,10 @@ canvas{border:2px solid #e2e8f0;border-radius:10px;padding:6px;background:#fff;m
     <strong>Short Client Link:</strong>
     <p id="genUrl" style="color:#2563eb;margin:6px 0"></p>
     <button class="btn" style="padding:8px;font-size:13px;margin-bottom:12px" onclick="copyUrl()">लिंक कॉपी करें</button>
-    <div style="text-align:center"><canvas id="qrCan"></canvas><br><button class="btn dark" style="padding:9px;font-size:13px" onclick="dlQr()">QR Code डाउनलोड करें</button></div>
+    <div style="text-align:center">
+      <img id="qrImg" alt="QR Code" crossorigin="anonymous"><br>
+      <button class="btn dark" style="padding:9px;font-size:13px" onclick="dlQr()">QR Code डाउनलोड करें (PNG)</button>
+    </div>
   </div>
   <div class="ft">Master Tool by <strong>Digital Vishal</strong></div>
 </div>
@@ -129,18 +131,17 @@ function genLink() {
   const url = `${base}?s=${encodeURIComponent(s)}&g=${encodeURIComponent(g)}&w=${w}&e=${e}`;
   document.getElementById("genUrl").innerText = url;
   document.getElementById("outBox").style.display = "block";
-  if (typeof QRious !== "undefined") {
-    new QRious({ element: document.getElementById("qrCan"), value: url, size: 500, level: "M" });
-  } else {
-    alert("कृपया इंटरनेट कनेक्शन चेक करें और पेज रिफ्रेश करें।");
-  }
+  document.getElementById("qrImg").src = "https://quickchart.io" + encodeURIComponent(url);
 }
 
 function copyUrl() { navigator.clipboard.writeText(document.getElementById("genUrl").innerText); alert("लिंक कॉपी हो गया!"); }
-function dlQr() {
+async function dlQr() {
+  const imgUrl = document.getElementById("qrImg").src;
+  const res = await fetch(imgUrl);
+  const blob = await res.blob();
   const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
   a.download = (document.getElementById("inS").value.trim().replace(/\s+/g, "-") || "Client") + "-QR.png";
-  a.href = document.getElementById("qrCan").toDataURL("image/png");
   a.click();
 }
 </script>
