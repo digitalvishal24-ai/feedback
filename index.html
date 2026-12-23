@@ -6,27 +6,26 @@
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eef2f6;padding:16px}
-.card{background:#fff;width:100%;max-width:420px;border-radius:18px;padding:26px 20px;box-shadow:0 10px 25px rgba(0,0,0,.08);text-align:center}
+.card{background:#fff;width:100%;max-width:420px;border-radius:18px;padding:24px 20px;box-shadow:0 10px 25px rgba(0,0,0,.08);text-align:center}
 .badge{display:inline-block;background:#fff7ed;color:#c2410c;font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:8px}
 h1{margin:6px 0;font-size:22px;color:#111}
-p.sub{margin:0 0 20px;font-size:14px;color:#4b5563}
-.stars{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
-.star{font-size:42px;cursor:pointer;color:#d1d5db;user-select:none;transition:.15s}
-.star.active,.star:hover{color:#f59e0b;transform:scale(1.1)}
+p.sub{margin:0 0 18px;font-size:14px;color:#4b5563}
+.stars{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.star{font-size:42px;cursor:pointer;color:#d1d5db;user-select:none}
+.star.active,.star:hover{color:#f59e0b}
 .hint{font-size:13px;color:#6b7280;min-height:20px;margin-bottom:10px}
 #fbBox,#adminBox,#expBox{display:none;margin-top:14px;text-align:left}
 #expBox{text-align:center;padding:14px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px}
-label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px}
-input,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:9px;font-size:14px;margin-bottom:10px;outline:none}
+label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:4px}
+input,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:9px;font-size:14px;margin-bottom:10px}
 .btn{width:100%;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
 .blue{background:#2563eb}.dark{background:#111827;margin-top:8px}
 .res{margin-top:14px;padding:12px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;word-break:break-all;font-size:12px;display:none}
-img#qrImg{border:2px solid #e2e8f0;border-radius:10px;padding:8px;background:#fff;width:210px;height:210px}
-.ft{margin-top:20px;padding-top:12px;border-top:1px solid #f3f4f6;font-size:12px;color:#9ca3af}
+img#qrImg{border:2px solid #e2e8f0;border-radius:10px;padding:6px;background:#fff;width:210px;height:210px}
+.ft{margin-top:18px;padding-top:12px;border-top:1px solid #f3f4f6;font-size:12px;color:#9ca3af}
 </style>
 </head>
 <body>
-
 <div class="card" id="custView">
   <div class="badge">Customer Experience</div>
   <h1 id="shopTitle">Our Valued Business</h1>
@@ -53,14 +52,14 @@ img#qrImg{border:2px solid #e2e8f0;border-radius:10px;padding:8px;background:#ff
   <h1>नया क्लाइंट लिंक बनाएं</h1>
   <p class="sub">डिटेल्स डालें और 1-साल की वैलिडिटी वाला लिंक व QR बनाएं</p>
   <label>दुकान का नाम</label><input id="inS" placeholder="उदा. Surbhi Hotel">
-  <label>Google Review लिंक</label><input id="inG" placeholder="https://g.page... या Maps लिंक">
+  <label>Google Review लिंक</label><input id="inG" placeholder="g.page/r/... या Google Maps लिंक">
   <label>मालिक का WhatsApp (91 के साथ)</label><input id="inW" placeholder="919876543210">
   <label>वैलिडिटी खत्म होने की तारीख</label><input type="date" id="inE">
   <button class="btn blue" onclick="genLink()">लिंक और QR जनरेट करें</button>
   <div class="res" id="outBox">
     <strong>Short Client Link:</strong>
     <p id="genUrl" style="color:#2563eb;margin:6px 0"></p>
-    <button class="btn" style="padding:8px;font-size:13px;margin-bottom:12px" onclick="copyUrl()">लिंक कॉपी करें</button>
+    <button class="btn" style="padding:8px;font-size:13px;margin-bottom:10px" onclick="copyUrl()">लिंक कॉपी करें</button>
     <div style="text-align:center">
       <img id="qrImg" alt="QR Code" crossorigin="anonymous"><br>
       <button class="btn dark" style="padding:9px;font-size:13px" onclick="dlQr()">QR Code डाउनलोड करें (PNG)</button>
@@ -75,10 +74,14 @@ const RENEWED = {
   // "Surbhi Hotel": "2028-12-23"
 };
 
+const H = "https:" + "//";
+const WA_URL = H + "wa." + "me/";
+const QR_API = H + "api." + "qrserver." + "com/v1/create-qr-code/?size=400x400&data=";
+
 const p = new URLSearchParams(location.search);
 const shop = p.get("s") || p.get("shop") || "Our Valued Business";
-let gLink = p.get("g") || "https://google.com";
-if (gLink && !gLink.startsWith("http")) gLink = "https://" + gLink;
+let gLink = p.get("g") || (H + "www." + "google." + "com");
+if (gLink && !gLink.startsWith("http")) gLink = H + gLink;
 const wa = p.get("w") || p.get("wa") || "";
 const exp = p.get("e") || "";
 
@@ -96,7 +99,7 @@ if (p.get("admin") === "1") {
     document.getElementById("rateSec").style.display = "none";
     document.getElementById("subTxt").style.display = "none";
     document.getElementById("expBox").style.display = "block";
-    document.getElementById("renewBtn").href = "https://wa.me" + MY_WA + "?text=" + encodeURIComponent("Hello Digital Vishal, I want to renew QR service for " + shop);
+    document.getElementById("renewBtn").href = WA_URL + MY_WA + "?text=" + encodeURIComponent("Hello Digital Vishal, I want to renew QR service for " + shop);
   }
 }
 
@@ -117,7 +120,7 @@ function sendWa() {
   if (!m) return alert("कृपया फीडबैक लिखें");
   const n = document.getElementById("cName").value.trim() || "Customer";
   const t = `*Private Feedback - ${shop}*%0ARating: ${rate} Star%0AName: ${n}%0AMessage: ${m}`;
-  window.open("https://wa.me" + wa + "?text=" + t, "_blank");
+  window.open(WA_URL + wa + "?text=" + t, "_blank");
 }
 
 function genLink() {
@@ -131,18 +134,20 @@ function genLink() {
   const url = `${base}?s=${encodeURIComponent(s)}&g=${encodeURIComponent(g)}&w=${w}&e=${e}`;
   document.getElementById("genUrl").innerText = url;
   document.getElementById("outBox").style.display = "block";
-  document.getElementById("qrImg").src = "https://quickchart.io" + encodeURIComponent(url);
+  document.getElementById("qrImg").src = QR_API + encodeURIComponent(url);
 }
 
 function copyUrl() { navigator.clipboard.writeText(document.getElementById("genUrl").innerText); alert("लिंक कॉपी हो गया!"); }
 async function dlQr() {
-  const imgUrl = document.getElementById("qrImg").src;
-  const res = await fetch(imgUrl);
-  const blob = await res.blob();
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = (document.getElementById("inS").value.trim().replace(/\s+/g, "-") || "Client") + "-QR.png";
-  a.click();
+  try {
+    const res = await fetch(document.getElementById("qrImg").src);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = (document.getElementById("inS").value.trim().replace(/\s+/g, "-") || "Client") + "-QR.png";
+    a.click();
+  } catch (err) {
+    window.open(document.getElementById("qrImg").src, "_blank");
+  }
 }
 </script>
 </body>
